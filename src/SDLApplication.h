@@ -26,7 +26,6 @@
 #include "Sand.h"
 
 
-
 class SDLApplication{
 
     public:

@@ -12,7 +12,7 @@ namespace Water {
     inline constexpr int BASE_G = 45;
     inline constexpr int BASE_B = 158;
 
-    inline constexpr int DISPERSION = 5;   // how many cells water can slide sideways per frame
+    inline constexpr int DISPERSION = 1;   // how many cells water can slide sideways per frame
 
 
     // How far water at (x, y) can slide in direction dir (-1 = left, +1 = right)

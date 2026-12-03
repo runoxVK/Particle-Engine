@@ -25,6 +25,8 @@ class World{
         // Shade for color on each cell
         std::vector<int> shade;
 
+        std::vector<int> heat;
+
         World(): world(WIDTH*HEIGHT, 0), shade(WIDTH*HEIGHT, 0) {} //All Cells initialized to 0
 
         // Access cell
@@ -121,7 +123,30 @@ class World{
             setCell(bx, by, cellA);
             setShade(bx, by, shadeA);
         }
+
+
+        void setHeat(int x, int y, int value) {
+               if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+                   std::cout << "Coordinates out of bounds";
+                   return;
+               }
+
+               // Sets cell (x,y) to your value
+               heat[y * WIDTH + x] = value;
+           }
+
+           int getHeat(int x, int y) const {
+                  if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+
+                      return 0;
+                  }
+
+                  // Gets the value at cell (x,y)
+                  return world[y * WIDTH + x];
+           }
 };
+
+
 
 
 #endif

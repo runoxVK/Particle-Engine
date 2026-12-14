@@ -20,24 +20,22 @@ class World{
         y=2: [ 8  9 10 11 ]
         */
 
-        std::vector<int> world;
+        std::vector<int>     world;
+        std::vector<int>     shade;
+        std::vector<int>     heat;
+        std::vector<uint8_t> updated; // which cells have already moved this frame
 
-        // Shade for color on each cell
-        std::vector<int> shade;
-
-        std::vector<int> heat;
-
-        World(): world(WIDTH*HEIGHT, 0), shade(WIDTH*HEIGHT, 0) {} //All Cells initialized to 0
+        World()
+            : world(WIDTH*HEIGHT, 0),
+              shade(WIDTH*HEIGHT, 0),
+              heat(WIDTH*HEIGHT, 0),
+              updated(WIDTH*HEIGHT, 0) {}
 
         // Access cell
         int getCell(int x, int y) const {
                if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
-
-                   // Returns 100, saying this cell is a barrier
-                   return 100;
+                   return 100; // out of bounds = barrier
                }
-
-               // Gets the value at cell (x,y)
                return world[y * WIDTH + x];
         }
 
@@ -45,30 +43,18 @@ class World{
         int getCellYDir(int x, int y, int dir) const {
             int realDir = -dir;
             if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT || y+realDir < 0|| y+realDir >= HEIGHT) {
-                // Returns 100, saying this cell is a barrier
                 return 100;
             }
-            else{
-                // Get Cell at (x, y+d)
-                return world[(y+realDir) * WIDTH + x];
-            }
-
-            return 0;
+            return world[(y+realDir) * WIDTH + x];
         }
 
-        // Get Cell Direction above/Below
+        // Get Cell Direction Left/Right
         int getCellXDir(int x, int y, int dir) const {
             int realDir = -dir;
-            if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT || x+realDir < 0|| x+realDir >= HEIGHT) {
-                // Returns 100, saying this cell is a barrier
+            if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT || x+realDir < 0 || x+realDir >= WIDTH) { // was >= HEIGHT (bug: wrong axis)
                 return 100;
             }
-            else{
-                // Get Cell at (x+d, y)
-                return world[y * WIDTH + (x+realDir)];
-            }
-
-            return 0;
+            return world[y * WIDTH + (x+realDir)];
         }
 
         // Modify cell safely
@@ -77,8 +63,6 @@ class World{
                    std::cout << "Coordinates out of bounds";
                    return;
                }
-
-               // Sets cell (x,y) to your value
                world[y * WIDTH + x] = value;
            }
 
@@ -87,8 +71,6 @@ class World{
                if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
                    return 0;
                }
-
-               // Gets the shade at cell (x,y)
                return shade[y * WIDTH + x];
            }
 
@@ -98,10 +80,7 @@ class World{
                 std::cout << "Coordinates out of bounds";
                 return;
             }
-
-            // Sets cell (x,y) to your value
             shade[y * WIDTH + x] = value;
-
         }
 
 
@@ -130,20 +109,32 @@ class World{
                    std::cout << "Coordinates out of bounds";
                    return;
                }
-
-               // Sets cell (x,y) to your value
                heat[y * WIDTH + x] = value;
            }
 
-           int getHeat(int x, int y) const {
-                  if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
-
-                      return 0;
-                  }
-
-                  // Gets the value at cell (x,y)
-                  return world[y * WIDTH + x];
+        int getHeat(int x, int y) const {
+               if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) {
+                   return 0;
+               }
+               return heat[y * WIDTH + x]; // was world[] (bug: read wrong array)
            }
+
+        // --- Double-update prevention ---
+
+        bool isUpdated(int x, int y) const {
+            if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) return true;
+            return updated[y * WIDTH + x];
+        }
+
+        void setUpdated(int x, int y) {
+            if (x < 0 || x >= WIDTH || y < 0 || y >= HEIGHT) return;
+            updated[y * WIDTH + x] = 1;
+        }
+
+        // Called once at the start of each simulation tick
+        void clearUpdated() {
+            std::fill(updated.begin(), updated.end(), 0);
+        }
 };
 
 

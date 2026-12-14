@@ -24,18 +24,16 @@
 #include "World.h"
 #include "Camera.h"
 #include "Sand.h"
+#include "Stone.h"
+#include "RigidBodyManager.h"
 
 
 class SDLApplication{
 
     public:
-        SDL_Window* window;
-        //SDL_Surface* surface; // CPU-side pixel buffer -> Good for putting images or bitmaps on screen
-        //Creating surface on window -> SDL_Surface* windowSurface = SDL_GetWindowSurface(window);
-        // stores raw image data in CPU RAM with a defined pixel format
-
-        SDL_Renderer* renderer; //Connection to the GPU -> Draws via the CPU -> Acts as an abstraction to OpenGL
-        SDL_Texture* texture; // The texture is the image in GPU memory that gets drawn: https://www.youtube.com/watch?v=r8T-SPCz4JM&list=PLvv0ScY6vfd-RZSmGbLkZvkgec6lJ0BfX&index=23
+        SDL_Window*   window;
+        SDL_Renderer* renderer;
+        SDL_Texture*  texture; // world pixels live here on the GPU
 
         //A reference to the world
         World& world;
@@ -47,27 +45,24 @@ class SDLApplication{
         int posY = 0;
         bool isPressed = false;
 
-        bool waterDrawMode = false;
+        int selectedMaterial = 1; // 1=sand  2=water  3=stone  4=rigid body
+        int brushSize = 3;        // square brush, odd numbers only
+        bool justPressed = false; // true only on the frame the mouse button first goes down
 
         // Constructor --> world = gameWorld via initializer
-        // Initializer grabs our world reference and births a world such that it equals that address
         SDLApplication(World& gameWorld) : world(gameWorld){
-            // Initializing a system (SDL_INIT_AUDIO later too)
             if(!SDL_Init(SDL_INIT_VIDEO)){
                 SDL_Log("Failed!");
             }
 
-            // Setting window variable (a pointer to the window) and creating a window
             window = SDL_CreateWindow("Falling Sand", 1028, 1028, SDL_WINDOW_RESIZABLE);
 
-            //SDL_GetWindowSize(SDL_Window *window, int *w, int *h) <-- Gets the window size if we re size it
             if (!window) {
                 SDL_Log("Window failed: %s", SDL_GetError());
                 SDL_Quit();
             }
 
-            // Renderer creation in window
-            renderer = SDL_CreateRenderer(window, nullptr); //Nullptr refers to what will be used to render (ex. OpenGL, Vulkan) -> We set to null so SDL can decide which to use
+            renderer = SDL_CreateRenderer(window, nullptr);
             if(renderer == nullptr){
                 SDL_Log("Renderer Failed!");
             }
@@ -76,17 +71,18 @@ class SDLApplication{
             }
             SDL_SetRenderVSync(renderer, 1);
 
-
-            // sets a device‑independent resolution and presentation mode for a renderer, so the render target always appears at a fixed logical size regardless of actual window or display resolution
             SDL_SetRenderLogicalPresentation(renderer, 1028, 1028, SDL_LOGICAL_PRESENTATION_LETTERBOX);
 
-
-
+            // One pixel per world cell — nearest-neighbor keeps pixels crisp when zoomed
+            texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGBA8888,
+                                        SDL_TEXTUREACCESS_STREAMING,
+                                        World::WIDTH, World::HEIGHT);
+            SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
         }
 
         // Destructor
         ~SDLApplication(){
-            // Cleans up initialized system
+            SDL_DestroyTexture(texture);
             SDL_DestroyRenderer(renderer);
             SDL_DestroyWindow(window);
             SDL_Quit();
@@ -101,76 +97,45 @@ class SDLApplication{
 
         // Gather Input
         void Input(){
-            // Initializing event variable
             SDL_Event event;
 
-            // Keeps track of keys
+            // Pointer into SDL's live keyboard state — valid for the whole function
             const bool* keys = SDL_GetKeyboardState(nullptr);
-            // SDL_WarpMouseInWindow(SDL_Window *window, float x, float y) --> forces Mouse position into a certain place
 
-            // Move ~8 screen pixels per frame at any zoom (at least 1 cell)
             int panSpeed = SDL_max(1, 8 / camera.zoom);
 
-            //SDL_PollEvent(&event) returns 1 if any event is taking place
-            // Event Handling Loop:
             while(SDL_PollEvent(&event)){
-                //Convert the coordinates in an event to render coordinates.
                 SDL_ConvertEventToRenderCoordinates(renderer, &event);
 
-                //Quit
                 if(event.type == SDL_EVENT_QUIT){
                     isRunning = false;
                 }
 
-                //Key Clicked
                 else if (event.type == SDL_EVENT_KEY_DOWN){
                     SDL_Log("Key Pressed");
 
-                    // Checks if L is pressed
-                    if(keys[SDL_SCANCODE_L] == true){
-                        SDL_Log("WaterMode");
-                        waterDrawMode = true;
-                    }
+                    // Material selection
+                    if(keys[SDL_SCANCODE_K]){ SDL_Log("Sand Mode");       selectedMaterial = 1; }
+                    if(keys[SDL_SCANCODE_L]){ SDL_Log("Water Mode");      selectedMaterial = 2; }
+                    if(keys[SDL_SCANCODE_J]){ SDL_Log("Stone Mode");      selectedMaterial = 3; }
+                    if(keys[SDL_SCANCODE_B]){ SDL_Log("Rigid Body Mode"); selectedMaterial = 4; }
 
-                    // Checks if L is pressed
-                    if(keys[SDL_SCANCODE_K] == true){
-                        SDL_Log("Sand Mode");
-                        waterDrawMode = false;
-                    }
-
-                    // Later ADD Boolean that checks if panning and ONLY check camera clamp IF panning for optimization
-                    if (keys[SDL_SCANCODE_W]){
-                        camera.camY -= panSpeed;  // up
-                    }
-                    if (keys[SDL_SCANCODE_S]){
-                        camera.camY += panSpeed;  // down
-                    }
-                    if (keys[SDL_SCANCODE_A]){
-                        camera.camX -= panSpeed;  // left
-                    }
-                    if (keys[SDL_SCANCODE_D]){
-                        camera.camX += panSpeed;  // right
-                    }
+                    // Brush size — clamp to odd numbers so there's always a clear center cell
+                    if(keys[SDL_SCANCODE_RIGHTBRACKET] && brushSize < 15) brushSize += 2;
+                    if(keys[SDL_SCANCODE_LEFTBRACKET]  && brushSize > 1)  brushSize -= 2;
                 }
 
-
-                // Mouse Motion
                 else if (event.type == SDL_EVENT_MOUSE_MOTION){
-                    // There is also event.motion.xrel, event.motion.yrel
-                    SDL_Log("x,y: %f, %f",event.motion.x, event.motion.y);
                     posX = int(event.motion.x);
                     posY = int(event.motion.y);
-
                 }
 
-                // Mouse Click
                 else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN){
                     SDL_Log("Mouse Pressed");
-                    isPressed = true;
-
+                    isPressed   = true;
+                    justPressed = true;
                 }
 
-                // Mouse Released
                 else if (event.type == SDL_EVENT_MOUSE_BUTTON_UP){
                     isPressed = false;
                 }
@@ -178,11 +143,9 @@ class SDLApplication{
                 // Mouse Wheel -> Zoom toward the cursor
                 else if (event.type == SDL_EVENT_MOUSE_WHEEL){
 
-                    // Remember which cell is under the mouse before zooming
                     int cellX = camera.getCellX(posX);
                     int cellY = camera.getCellY(posY);
 
-                    // Change the zoom (only if it's within the limits)
                     bool zoomChanged = false;
                     if (event.wheel.y > 0 && camera.zoom < 16){
                         camera.zoom *= 2;
@@ -193,77 +156,81 @@ class SDLApplication{
                         zoomChanged = true;
                     }
 
-                    // Move the camera so that same cell is back under the mouse
+                    // Keep the same cell under the cursor after zoom
                     if (zoomChanged){
                         camera.camX = cellX - posX / camera.zoom;
                         camera.camY = cellY - posY / camera.zoom;
                     }
                 }
             }
+
+            // Pan is checked every frame, not just on keydown, so the camera moves smoothly while held
+            if(keys[SDL_SCANCODE_W]) camera.camY -= panSpeed;
+            if(keys[SDL_SCANCODE_S]) camera.camY += panSpeed;
+            if(keys[SDL_SCANCODE_A]) camera.camX -= panSpeed;
+            if(keys[SDL_SCANCODE_D]) camera.camX += panSpeed;
         }
 
         void Update(){
 
-            // Clamps Camera
             camera.clamp();
 
-            // Sets cell to water
-            if(isPressed && waterDrawMode){
-                Water::spawn(world, camera.getCellX(posX), camera.getCellY(posY));
+            // Material 4 (rigid body) is spawned as a one-shot by GameManager, not painted here
+            if(isPressed && selectedMaterial < 4){
+                int cx = camera.getCellX(posX);
+                int cy = camera.getCellY(posY);
+                int r  = brushSize / 2;
+
+                // Stamp a square brush centered on the cursor
+                for(int dy = -r; dy <= r; dy++){
+                    for(int dx = -r; dx <= r; dx++){
+                        if     (selectedMaterial == 1) Sand::spawn(world,  cx+dx, cy+dy);
+                        else if(selectedMaterial == 2) Water::spawn(world, cx+dx, cy+dy);
+                        else if(selectedMaterial == 3) Stone::spawn(world, cx+dx, cy+dy);
+                    }
+                }
             }
-
-            // Sets a cell to sand if pressed there
-            else if (isPressed && !waterDrawMode){
-                Sand::spawn(world, camera.getCellX(posX), camera.getCellY(posY));
-
-            }
-
-        }
-
-        void drawPixel(int x, int y){
-
-            // Pixels are passed through the camera
-            int dx = camera.getPixelX(x);
-            int dy = camera.getPixelY(y);
-
-
-            //Initialize rectangle to be drawn
-            SDL_FRect rect;
-            rect.x = (float)dx;
-            rect.y = (float)dy;
-            rect.w = camera.zoom;
-            rect.h = camera.zoom;
-
-            // Draw "Pixel" at camera transformed positions
-            SDL_RenderFillRect(renderer, &rect);
 
         }
 
         void Render(){
 
-            //Set Color for backdrop
-            SDL_SetRenderDrawColor(renderer, 0xFF, 0xFD, 0xD0, 0xFF);
-            SDL_RenderClear(renderer);
+            // Lock the texture for direct pixel writes — one pixel per world cell
+            void* raw;
+            int   pitch;
+            SDL_LockTexture(texture, nullptr, &raw, &pitch);
+            Uint32* pixels = static_cast<Uint32*>(raw);
+            int stride = pitch / sizeof(Uint32); // row width in pixels (may include padding)
 
+            for(int j = 0; j < World::HEIGHT; j++){
+                for(int i = 0; i < World::WIDTH; i++){
+                    SDL_Color c;
+                    int cell = world.getCell(i, j);
 
-            // Iterates through cells to draw pixels where needed
-            for(int j=0; j<world.HEIGHT; j++){       // y outside
-                for(int i=0; i<world.WIDTH; i++){    // x inside
-                    // If the cell is sand, go through this rendering process
-                    if(Sand::isSand(world, i, j)){
-                        SDL_Color c = Sand::color(world.getShade(i, j));
-                        SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
-                        drawPixel(i, j);
-                    }
-                    if(Water::isWater(world, i, j)){
-                        SDL_Color c = Water::color(world.getShade(i, j));
-                        SDL_SetRenderDrawColor(renderer, c.r, c.g, c.b, c.a);
-                        drawPixel(i, j);
-                    }
+                    if     (cell == 1) c = Sand::color(world.getShade(i, j));
+                    else if(cell == 2) c = Water::color(world.getShade(i, j));
+                    else if(cell == 3) c = Stone::color(world.getShade(i, j));
+                    else if(cell == 4) c = RBManager::cellColor(world.getShade(i, j));
+                    else               c = {0xFF, 0xFD, 0xD0, 0xFF}; // background
+
+                    pixels[j * stride + i] = ((Uint32)c.r << 24) | ((Uint32)c.g << 16)
+                                           | ((Uint32)c.b <<  8) | c.a;
                 }
             }
 
-            // Presents Screen
+            SDL_UnlockTexture(texture);
+
+            // Source rect = the slice of world cells visible through the camera
+            SDL_FRect src = {
+                (float)camera.camX,
+                (float)camera.camY,
+                (float)(Camera::SCREEN_W / camera.zoom),
+                (float)(Camera::SCREEN_H / camera.zoom)
+            };
+            // Destination = full logical screen; SDL scales src to fill it, giving us zoom for free
+            SDL_FRect dst = { 0.0f, 0.0f, (float)Camera::SCREEN_W, (float)Camera::SCREEN_H };
+
+            SDL_RenderTexture(renderer, texture, &src, &dst);
             SDL_RenderPresent(renderer);
         }
 

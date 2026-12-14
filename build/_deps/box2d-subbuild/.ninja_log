@@ -1,0 +1,21 @@
+# ninja log v7
+3	77	8189829875556403	box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-mkdir	96a5dcf426aea026
+3	77	8189829875556403	C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-subbuild/box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-mkdir	96a5dcf426aea026
+77	3168	8189829906489427	box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-download	6d4ee35aeaf09015
+77	3168	8189829906489427	C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-subbuild/box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-download	6d4ee35aeaf09015
+3169	3308	8189829906549522	box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-update	f9ec51dc40a887b4
+3169	3308	8189829906549522	C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-subbuild/box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-update	f9ec51dc40a887b4
+3308	3383	8189829908629568	box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-patch	9bbbf7bb379a1fd1
+3308	3383	8189829908629568	C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-subbuild/box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-patch	9bbbf7bb379a1fd1
+3383	3462	8189829909389438	box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-configure	bb85e3a06c10c82c
+3383	3462	8189829909389438	C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-subbuild/box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-configure	bb85e3a06c10c82c
+3462	3573	8189829910484064	box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-build	b7c693575468a3ad
+3462	3573	8189829910484064	C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-subbuild/box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-build	b7c693575468a3ad
+3573	3677	8189829911524059	box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-install	a40e0da041758cc0
+3573	3677	8189829911524059	C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-subbuild/box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-install	a40e0da041758cc0
+3677	3760	8189829912379326	box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-test	93bfd1076c4fe4e0
+3677	3760	8189829912379326	C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-subbuild/box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-test	93bfd1076c4fe4e0
+3760	3896	8189829913709343	CMakeFiles/box2d-populate-complete	44f982e270dec388
+3760	3896	8189829913709343	box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-done	44f982e270dec388
+3760	3896	8189829913709343	C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-subbuild/CMakeFiles/box2d-populate-complete	44f982e270dec388
+3760	3896	8189829913709343	C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-subbuild/box2d-populate-prefix/src/box2d-populate-stamp/box2d-populate-done	44f982e270dec388

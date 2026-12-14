@@ -10,14 +10,16 @@
 class GameManager{
 
     public:
-        World world;
-        SDLApplication app{world};
+        World              world;
+        SDLApplication     app{world};
+        bool               scanRight = true;
+        RigidBodyManager   rbManager;
 
-        bool scanRight = true; // alternates each frame to remove left/right directional bias
-
-        std::vector<RigidBody> bodies;
-
-        GameManager(){ }
+        GameManager(){
+            // Give SDLApplication a pointer to rbManager so stone brush calls
+            // registerStoneCell at paint time
+            app.rbManager = &rbManager;
+        }
 
         void MainTick(){
             world.clearUpdated();
@@ -39,12 +41,10 @@ class GameManager{
             scanRight = !scanRight;
 
             // Rigid bodies after particles so sand settles before bodies sweep through it
-            RBManager::update(world, bodies);
+            rbManager.update(world);
         }
 
-        // Main Loop
         void MainLoop(){
-
             while(isRunning){
                 app.Input();
 
@@ -52,7 +52,7 @@ class GameManager{
                 if(app.justPressed && app.selectedMaterial == 4){
                     float cx = (float)app.camera.getCellX(app.posX);
                     float cy = (float)app.camera.getCellY(app.posY);
-                    RBManager::spawnBox(world, bodies, cx, cy, 12, 8);
+                    rbManager.spawnBox(world, cx, cy, 11, 7); // odd dims = perfectly centred
                 }
                 app.justPressed = false; // consume regardless so it fires once per click
 
@@ -62,7 +62,5 @@ class GameManager{
             }
         }
 };
-
-
 
 #endif

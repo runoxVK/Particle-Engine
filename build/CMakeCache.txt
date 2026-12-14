@@ -14,6 +14,21 @@
 # EXTERNAL cache entries
 ########################
 
+//Build the Box2D documentation
+BOX2D_BUILD_DOCS:BOOL=OFF
+
+//Build the Box2D testbed
+BOX2D_BUILD_TESTBED:BOOL=OFF
+
+//Build the Box2D unit tests
+BOX2D_BUILD_UNIT_TESTS:BOOL=OFF
+
+//Override Box2D settings with b2UserSettings.h
+BOX2D_USER_SETTINGS:BOOL=OFF
+
+//Build Box2D as a shared library
+BUILD_SHARED_LIBS:BOOL=OFF
+
 //Path to a program.
 CMAKE_ADDR2LINE:FILEPATH=C:/msys64/ucrt64/bin/addr2line.exe
 
@@ -320,11 +335,18 @@ FETCHCONTENT_FULLY_DISCONNECTED:BOOL=OFF
 FETCHCONTENT_QUIET:BOOL=ON
 
 //When not empty, overrides where to find pre-populated content
+// for box2d
+FETCHCONTENT_SOURCE_DIR_BOX2D:PATH=
+
+//When not empty, overrides where to find pre-populated content
 // for SDL3
 FETCHCONTENT_SOURCE_DIR_SDL3:PATH=
 
 //Enables UPDATE_DISCONNECTED behavior for all content population
 FETCHCONTENT_UPDATES_DISCONNECTED:BOOL=OFF
+
+//Enables UPDATE_DISCONNECTED behavior just for population of box2d
+FETCHCONTENT_UPDATES_DISCONNECTED_BOX2D:BOOL=OFF
 
 //Enables UPDATE_DISCONNECTED behavior just for population of SDL3
 FETCHCONTENT_UPDATES_DISCONNECTED_SDL3:BOOL=OFF
@@ -645,6 +667,15 @@ SDL_X11:BOOL=OFF
 //Use Xinput for Windows
 SDL_XINPUT:BOOL=ON
 
+//Value Computed by CMake
+box2d_BINARY_DIR:STATIC=C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-build
+
+//Value Computed by CMake
+box2d_IS_TOP_LEVEL:STATIC=OFF
+
+//Value Computed by CMake
+box2d_SOURCE_DIR:STATIC=C:/Users/vivaa/Documents/Creation/Programming/FallingSand/build/_deps/box2d-src
+
 
 ########################
 # INTERNAL cache entries
@@ -793,7 +824,7 @@ CMAKE_MODULE_LINKER_FLAGS_RELWITHDEBINFO-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_NM
 CMAKE_NM-ADVANCED:INTERNAL=1
 //number of local generators
-CMAKE_NUMBER_OF_MAKEFILES:INTERNAL=2
+CMAKE_NUMBER_OF_MAKEFILES:INTERNAL=4
 //ADVANCED property for variable: CMAKE_OBJCOPY
 CMAKE_OBJCOPY-ADVANCED:INTERNAL=1
 //ADVANCED property for variable: CMAKE_OBJDUMP

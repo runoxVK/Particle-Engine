@@ -49,6 +49,8 @@ class SDLApplication{
         int brushSize = 3;        // square brush, odd numbers only
         bool justPressed = false; // true only on the frame the mouse button first goes down
 
+        RigidBodyManager* rbManager = nullptr; // set by GameManager after construction
+
         // Constructor --> world = gameWorld via initializer
         SDLApplication(World& gameWorld) : world(gameWorld){
             if(!SDL_Init(SDL_INIT_VIDEO)){
@@ -186,7 +188,11 @@ class SDLApplication{
                     for(int dx = -r; dx <= r; dx++){
                         if     (selectedMaterial == 1) Sand::spawn(world,  cx+dx, cy+dy);
                         else if(selectedMaterial == 2) Water::spawn(world, cx+dx, cy+dy);
-                        else if(selectedMaterial == 3) Stone::spawn(world, cx+dx, cy+dy);
+                        else if(selectedMaterial == 3){
+                            Stone::spawn(world, cx+dx, cy+dy);
+                            // Register with Box2D so rigid bodies collide with this cell
+                            if(rbManager) rbManager->registerStoneCell(cx+dx, cy+dy);
+                        }
                     }
                 }
             }
@@ -210,7 +216,7 @@ class SDLApplication{
                     if     (cell == 1) c = Sand::color(world.getShade(i, j));
                     else if(cell == 2) c = Water::color(world.getShade(i, j));
                     else if(cell == 3) c = Stone::color(world.getShade(i, j));
-                    else if(cell == 4) c = RBManager::cellColor(world.getShade(i, j));
+                    else if(cell == 4) c = RigidBodyManager::cellColor(world.getShade(i, j));
                     else               c = {0xFF, 0xFD, 0xD0, 0xFF}; // background
 
                     pixels[j * stride + i] = ((Uint32)c.r << 24) | ((Uint32)c.g << 16)

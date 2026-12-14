@@ -1,36 +1,21 @@
 #ifndef RIGIDBODY_H
 #define RIGIDBODY_H
 
+#include <box2d/box2d.h>
 #include <vector>
-#include <cmath>
 
-// One cell that belongs to a rigid body — stores its local offset and shade
 struct RBCell {
-    int lx, ly;
-    int shade;
+    int lx, ly;  // local cell offset from body origin
+    int shade;   // baked at spawn so the texture doesn't shimmer on rotation
 };
 
+// Box2D owns the physics state; we own the grid representation
 struct RigidBody {
-    float x, y;                 // world position (fractional cells)
-    float vx    = 0.0f;
-    float vy    = 0.0f;
-    float angle = 0.0f;         // radians
-    float angularVel = 0.0f;
-    float mass;                 // cell count — used for future impulse math
-    bool  grounded = false;
-
+    b2Body*             body;   // non-owning pointer — destroyed with the b2World
     std::vector<RBCell> cells;
 
-    RigidBody(float startX, float startY, std::vector<RBCell> c)
-        : x(startX), y(startY), mass((float)c.size()), cells(std::move(c)) {}
-
-    // World-space grid position of a local cell at the body's current pose
-    void cellWorldPos(const RBCell& c, int& wx, int& wy) const {
-        float cosA = cosf(angle);
-        float sinA = sinf(angle);
-        wx = (int)roundf(x + c.lx * cosA - c.ly * sinA);
-        wy = (int)roundf(y + c.lx * sinA + c.ly * cosA);
-    }
+    RigidBody(b2Body* b, std::vector<RBCell> c)
+        : body(b), cells(std::move(c)) {}
 };
 
 #endif
